@@ -1,0 +1,161 @@
+---
+import '@fontsource-variable/bricolage-grotesque/wght.css';
+import fontUrl from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url';
+import '../styles/global.css';
+import IconSprite from '../components/IconSprite.astro';
+import { site, link, waLink } from '../config';
+
+interface Props {
+  title?: string;
+  description?: string;
+  current?: 'home' | 'contact';
+  noindex?: boolean;
+}
+const { title, description = site.description, current = 'home', noindex = false } = Astro.props;
+const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | ${site.tagline}`;
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const year = new Date().getFullYear();
+
+const nav = [
+  { href: link('#services'), label: 'Services' },
+  { href: link('#whatsapp'), label: 'WhatsApp' },
+  { href: link('#work'), label: 'Work' },
+  { href: link('#packages'), label: 'Packages' },
+  { href: link('#faq'), label: 'FAQ' },
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#090d1a" />
+    {noindex && <meta name="robots" content="noindex" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href={link('favicon.svg')} type="image/svg+xml" />
+    <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
+    <script is:inline>document.documentElement.classList.add('js')</script>
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'ProfessionalService',
+      name: site.name,
+      description: site.description,
+      ...(Astro.site && { url: Astro.site.href }),
+      ...(site.email && { email: site.email }),
+      serviceType: ['Website development', 'App development', 'WhatsApp Business messaging'],
+    })} />
+  </head>
+  <body>
+    <IconSprite />
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="nav-island">
+        <a class="brand" href={link()}>
+          <span class="brand-mark" aria-hidden="true">{site.initials}</span>
+          <span>{site.name}</span>
+        </a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+          <span class="nav-toggle-bars" aria-hidden="true"></span>
+          <span class="sr-only">Menu</span>
+        </button>
+        <nav class="site-nav" id="site-nav" aria-label="Main">
+          <ul>
+            {nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+          </ul>
+          <a class="btn btn-primary btn-sm" href={link('contact/')} aria-current={current === 'contact' ? 'page' : undefined}>Contact me</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer grain cv">
+      <div class="container">
+        <div class="footer-top">
+          <div>
+            <a class="brand" href={link()} style="color:#fff">
+              <span class="brand-mark" aria-hidden="true">{site.initials}</span>
+              <span>{site.name}</span>
+            </a>
+            <p>Websites, apps and WhatsApp Business campaigns for small and growing businesses.</p>
+          </div>
+          <div class="footer-links">
+            <div>
+              <h2>Services</h2>
+              <ul>
+                <li><a href={link('#services')}>Websites</a></li>
+                <li><a href={link('#services')}>Apps</a></li>
+                <li><a href={link('#whatsapp')}>WhatsApp campaigns</a></li>
+                <li><a href={link('#packages')}>Packages</a></li>
+              </ul>
+            </div>
+            <div>
+              <h2>Contact</h2>
+              <ul>
+                <li><a href={link('contact/')}>Contact form</a></li>
+                {site.whatsapp && <li><a href={waLink()} rel="noopener">WhatsApp</a></li>}
+                {site.email && <li><a href={`mailto:${site.email}`}>Email</a></li>}
+                {site.social.linkedin && <li><a href={site.social.linkedin} rel="noopener me">LinkedIn</a></li>}
+                {site.social.github && <li><a href={site.social.github} rel="noopener me">GitHub</a></li>}
+              </ul>
+            </div>
+          </div>
+        </div>
+        <p class="footer-word" aria-hidden="true">{site.name}</p>
+        <div class="footer-bottom">
+          <p>&copy; {year} {site.name}. All rights reserved.</p>
+          <p>WhatsApp is a trademark of its owner. Campaigns use the official WhatsApp Business Platform.</p>
+        </div>
+      </div>
+    </footer>
+
+    {current !== 'contact' && (
+      <a class="wa-float" href={waLink()} aria-label={site.whatsapp ? 'Chat on WhatsApp' : 'Contact me'}>
+        <svg class="icon" aria-hidden="true"><use href="#i-chat" /></svg>
+      </a>
+    )}
+
+    <script>
+      // Header state, mobile menu and scroll reveals — tiny, no dependencies.
+      const header = document.querySelector('.site-header');
+      const toggle = document.querySelector<HTMLButtonElement>('.nav-toggle');
+      const nav = document.getElementById('site-nav');
+
+      const onScroll = () => header?.classList.toggle('scrolled', window.scrollY > 24);
+      requestAnimationFrame(onScroll); // avoid a forced layout during page load
+      window.addEventListener('scroll', onScroll, { passive: true });
+
+      const setOpen = (open: boolean) => {
+        toggle?.setAttribute('aria-expanded', String(open));
+        nav?.classList.toggle('open', open);
+      };
+      toggle?.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+      nav?.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) setOpen(false); });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && toggle?.getAttribute('aria-expanded') === 'true') { setOpen(false); toggle.focus(); }
+      });
+
+      const reveals = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) { entry.target.classList.add('in'); io.unobserve(entry.target); }
+          }
+        }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+        reveals.forEach((el) => io.observe(el));
+      } else {
+        reveals.forEach((el) => el.classList.add('in'));
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import { link } from '../config';
+---
+<Base title="Page not found" description="This page could not be found." noindex>
+  <section class="simple dark grain">
+    <div class="container">
+      <p class="big" aria-hidden="true">404</p>
+      <h1>This page took a wrong turn.</h1>
+      <p class="lead">The link may be old or mistyped. Let's get you back on track.</p>
+      <div class="actions">
+        <a class="btn btn-primary btn-lg" href={link()}>Go to home</a>
+        <a class="btn btn-ghost btn-lg" href={link('contact/')}>Contact me</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .simple { min-height: 85vh; display: grid; place-items: center; text-align: center; padding: 9rem 0 6rem; position: relative; }
+  .big {
+    font-family: var(--font-display); font-weight: 800; font-size: clamp(6rem, 22vw, 13rem); line-height: 0.9; letter-spacing: -0.06em; margin: 0 0 1rem;
+    background: linear-gradient(90deg, var(--green-soft), #7dd3fc, var(--violet-soft)); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .simple h1 { color: #fff; font-size: clamp(2rem, 5vw, 3.4rem); }
+  .simple .lead { max-width: 32rem; margin: 0 auto 2rem; }
+  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.8rem; }
+</style>
