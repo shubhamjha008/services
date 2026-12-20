@@ -23,7 +23,7 @@ export const site = {
    * Get a free key at https://web3forms.com (enter your email, the key arrives by email).
    * This key is designed to be public; it can only send mail to *your* inbox.
    */
-  web3formsKey: '',
+  web3formsKey: '5a15c908-f29e-4936-8ec4-60864885fbbb',
 
   /** Starting prices shown on the package cards. Leave '' to show "Quote on request". */
   prices: {
